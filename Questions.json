@@ -1,0 +1,165 @@
+{
+    "metadata": {
+        "categoryId": 10,
+        "id": "middleware",
+        "title": "Middlewares",
+        "description": "ASP.NET Core ilovalarida middleware komponentlari yordamida so‘rov va javob oqimini boshqarish, logging, autentifikatsiya va boshqa xususiyatlarni sozlashni o‘rganing.",
+        "icon": "⚡"
+    },
+    "questions": [
+        {
+            "id": 1,
+            "type": "mcq",
+            "metadata": {
+                "category": "middleware",
+                "subcategory": "basics"
+            },
+            "prompt": "ASP.NET Core da middleware nima vazifa bajaradi?",
+            "options": [
+                {
+                    "id": "A",
+                    "option": "So‘rov va javob oqimida ishlaydi, zarurat bo‘lsa ularni o‘zgartiradi yoki keyingisiga uzatadi"
+                },
+                {
+                    "id": "B",
+                    "option": "Faqatgina ma’lumotlar bazasi bilan bevosita ishlaydi va query bajaradi"
+                },
+                {
+                    "id": "C",
+                    "option": "Controllerlarni avtomatik yaratadi va ularga so‘rovlarni yo‘naltiradi"
+                },
+                {
+                    "id": "D",
+                    "option": "View fayllarini kompilyatsiya qiladi va foydalanuvchiga ko‘rsatadi"
+                }
+            ],
+            "answer": [
+                "A"
+            ],
+            "explanation": "Middleware komponentlari request-response pipeline ichida ishlaydi va oqimni boshqaradi."
+        },
+        {
+            "id": 2,
+            "type": "mcq",
+            "metadata": {
+                "category": "middleware",
+                "subcategory": "order"
+            },
+            "prompt": "Middleware lar tartibi qanday ishlaydi?",
+            "options": [
+                {
+                    "id": "A",
+                    "option": "Eng oxirgi qo‘shilgan birinchi bo‘lib ishlaydi"
+                },
+                {
+                    "id": "B",
+                    "option": "Qo‘shilgan tartibda ishlaydi"
+                },
+                {
+                    "id": "C",
+                    "option": "Alfavit tartibida ishlaydi"
+                },
+                {
+                    "id": "D",
+                    "option": "Hech qanday tartib muhim emas"
+                }
+            ],
+            "answer": [
+                "B"
+            ],
+            "explanation": "Middleware lar qo‘shilgan tartibda bajariladi va bu tartib muhim."
+        },
+        {
+            "id": 3,
+            "type": "true_false",
+            "metadata": {
+                "category": "middleware",
+                "subcategory": "fundamentals"
+            },
+            "prompt": "Har bir middleware `next()` metodini chaqirmasa, so‘rov keyingi middleware ga o‘tmaydi va oqim shu yerda to‘xtaydi.",
+            "answer": "true",
+            "explanation": "Middleware `next()` chaqirmasa, oqim shu yerda tugaydi."
+        },
+        {
+            "id": 4,
+            "type": "true_false",
+            "metadata": {
+                "category": "middleware",
+                "subcategory": "use-run"
+            },
+            "prompt": "ASP.NET Core da `Run` middleware dan keyin qo‘shilgan boshqa middleware lar ham ishlaydi.",
+            "answer": "false",
+            "explanation": "`Run` middleware terminal hisoblanadi va undan keyin boshqa middleware lar ishlamaydi."
+        },
+        {
+            "id": 5,
+            "type": "fill",
+            "metadata": {
+                "category": "middleware",
+                "subcategory": "syntax"
+            },
+            "codeWithBlank": "var builder = WebApplication.CreateBuilder(args);\nvar app = builder.Build();\n\napp.______(async (context, next) =>\n{\n    Console.WriteLine(\"Request received\");\n    await next();\n    Console.WriteLine(\"Response sent\");\n});",
+            "prompt": "Middleware qo‘shish uchun bo‘sh joyga kerakli metodni yozing:",
+            "answer": "Use",
+            "explanation": "`app.Use` yordamida middleware qo‘shiladi."
+        },
+        {
+            "id": 6,
+            "type": "fill",
+            "metadata": {
+                "category": "middleware",
+                "subcategory": "run-terminal"
+            },
+            "codeWithBlank": "app.______(async context =>\n{\n    await context.Response.WriteAsync(\"Hello World\");\n});",
+            "prompt": "Terminal middleware qo‘shish uchun metodni yozing:",
+            "answer": "Run",
+            "explanation": "`app.Run` terminal middleware hisoblanadi va pipeline shu yerda tugaydi."
+        },
+        {
+            "id": 7,
+            "type": "error_spotting",
+            "metadata": {
+                "category": "middleware",
+                "subcategory": "ordering"
+            },
+            "codeWithError": "var builder = WebApplication.CreateBuilder(args);\nvar app = builder.Build();\n\napp.Run(async context =>\n{\n    await context.Response.WriteAsync(\"Hello World\");\n});\n\napp.Use(async (context, next) =>\n{\n    Console.WriteLine(\"This will never run\");\n    await next();\n});",
+            "prompt": "Kodda xatolik bor. Middleware tartibini to‘g‘rilang.",
+            "answer": "var builder = WebApplication.CreateBuilder(args);\nvar app = builder.Build();\n\napp.Use(async (context, next) =>\n{\n    Console.WriteLine(\"Request started\");\n    await next();\n    Console.WriteLine(\"Response finished\");\n});\n\napp.Run(async context =>\n{\n    await context.Response.WriteAsync(\"Hello World\");\n});",
+            "explanation": "`Run` terminal middleware bo‘lgani uchun undan keyin yozilgan `Use` middleware ishlamaydi. Shuning uchun `Use` ni `Run`dan oldin yozish kerak."
+        },
+        {
+            "id": 8,
+            "type": "error_spotting",
+            "metadata": {
+                "category": "middleware",
+                "subcategory": "syntax"
+            },
+            "codeWithError": "app.Use(context =>\n{\n    Console.WriteLine(\"Request\");\n    next(); // ERROR: next mavjud emas\n});",
+            "prompt": "Koddagi xatolikni toping va to‘g‘rilang.",
+            "answer": "app.Use(async (context, next) =>\n{\n    Console.WriteLine(\"Request\");\n    await next();\n});",
+            "explanation": "`Use` delegate `(HttpContext context, Func<Task> next)` ko‘rinishida bo‘lishi kerak."
+        },
+        {
+            "id": 9,
+            "type": "code_writing",
+            "metadata": {
+                "category": "middleware",
+                "subcategory": "logging"
+            },
+            "prompt": "So‘rov kelganida vaqtni log qiladigan middleware yozing.",
+            "answer": "app.Use(async (context, next) =>\n{\n    Console.WriteLine($\"Request time: {DateTime.Now}\");\n    await next();\n});",
+            "explanation": "Middleware request kelganda vaqtni chop etadi va keyingisiga o‘tadi."
+        },
+        {
+            "id": 10,
+            "type": "code_writing",
+            "metadata": {
+                "category": "middleware",
+                "subcategory": "custom-middleware"
+            },
+            "prompt": "Custom middleware class yozing va uni pipeline ga qo‘shing.",
+            "answer": "public class MyMiddleware\n{\n    private readonly RequestDelegate _next;\n    public MyMiddleware(RequestDelegate next) => _next = next;\n\n    public async Task InvokeAsync(HttpContext context)\n    {\n        Console.WriteLine(\"MyMiddleware ishladi\");\n        await _next(context);\n    }\n}\n\n// Program.cs da\napp.UseMiddleware<MyMiddleware>();",
+            "explanation": "Custom middleware `InvokeAsync` metodiga ega bo‘lishi kerak va `UseMiddleware<T>` yordamida pipeline ga qo‘shiladi."
+        }
+    ]
+}
